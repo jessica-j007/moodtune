@@ -7,6 +7,7 @@ MoodTune is an interactive mood-based playlist hub. Pick a mood and the whole pa
 - Smooth animated gradient themes (CSS `@property`)
 - A distinct Google Font for each mood
 - Responsive design
+🔗 **Live site:** https://jessica-j007.github.io/moodtune/
 
 ## 🛠️ Tech Stack
 HTML, CSS, JavaScript
