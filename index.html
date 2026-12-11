@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodTune: Mood-Based Playlist Hub</title>
+  <meta
+    name="description"
+    content="MoodTune is an interactive mood-based playlist hub with dynamic themes, typography, animations, and curated Tamil, English, and Hindi songs."
+  />
+
+  <!-- Google Fonts: One distinct display font per mood + clean body font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. CSS @property DECLARATIONS
+       Allows Chrome/Chromium to smoothly animate custom color variables inside
+       linear-gradients over 0.8s when switching themes.
+       ========================================================================== */
+    @property --bg1 {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #ffe066;
+    }
+
+    @property --bg2 {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #ff9a76;
+    }
+
+    @property --bg3 {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #ff7eb6;
+    }
+
+    @property --accent {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #c9184a;
+    }
+
+    /* ==========================================================================
+       2. BASE DESIGN TOKENS & THEME DEFINITIONS
+       Each theme sets --bg1, --bg2, --bg3, --accent, --text, --card, and font.
+       Every palette is bright, vibrant, and checked for high text contrast.
+       ========================================================================== */
+    :root {
+      --bg1: #ffe066;
+      --bg2: #ff9a76;
+      --bg3: #ff7eb6;
+      --accent: #c9184a;
+      --accent-text: #ffffff;
+      --text: #2b1810;
+      --text-muted: rgba(43, 24, 16, 0.76);
+      --card: rgba(255, 255, 255, 0.76);
+      --card-strong: rgba(255, 255, 255, 0.9);
+      --border: rgba(255, 255, 255, 0.65);
+      --shadow: 0 14px 36px rgba(32, 16, 24, 0.12);
+      --shadow-hover: 0 20px 44px rgba(32, 16, 24, 0.18);
+      --font-display: "Fredoka", sans-serif;
+      --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --display-tracking: -0.01em;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-pill: 999px;
+      --theme-speed: 0.8s;
+    }
+
+    /* 1. Happy: sunny yellow, orange and pink */
+    body[data-theme="happy"] {
+      --bg1: #ffe066;
+      --bg2: #ff9a76;
+      --bg3: #ff85b3;
+      --accent: #c9184a;
+      --accent-text: #ffffff;
+      --text: #2b1810;
+      --text-muted: rgba(43, 24, 16, 0.78);
+      --card: rgba(255, 255, 255, 0.76);
+      --card-strong: rgba(255, 255, 255, 0.9);
+      --font-display: "Fredoka", sans-serif;
+      --display-tracking: -0.01em;
+    }
+
+    /* 2. Chill: aqua, mint and soft blue */
+    body[data-theme="chill"] {
+      --bg1: #a8f9e8;
+      --bg2: #6ee7f5;
+      --bg3: #89c2ff;
+      --accent: #006d77;
+      --accent-text: #ffffff;
+      --text: #0b2936;
+      --text-muted: rgba(11, 41, 54, 0.78);
+      --card: rgba(255, 255, 255, 0.76);
+      --card-strong: rgba(255, 255, 255, 0.9);
+      --font-display: "Poppins", sans-serif;
+      --display-tracking: -0.02em;
+    }
+
+    /* 3. Energetic: hot red, magenta and electric orange */
+    body[data-theme="energetic"] {
+      --bg1: #ff6b78;
+      --bg2: #ff8c38;
+      --bg3: #ff66b3;
+      --accent: #a80046;
+      --accent-text: #ffffff;
+      --text: #1f0814;
+      --text-muted: rgba(31, 8, 20, 0.8);
+      --card: rgba(255, 255, 255, 0.82);
+      --card-strong: rgba(255, 255, 255, 0.94);
+      --font-display: "Bebas Neue", sans-serif;
+      --display-tracking: 0.04em;
+    }
+
+    /* 4. Romantic: rose pink, coral and lavender */
+    body[data-theme="romantic"] {
+      --bg1: #ffb3c6;
+      --bg2: #ff9e8a;
+      --bg3: #d8b4fe;
+      --accent: #b51763;
+      --accent-text: #ffffff;
+      --text: #2d1024;
+      --text-muted: rgba(45, 16, 36, 0.78);
+      --card: rgba(255, 255, 255, 0.76);
+      --card-strong: rgba(255, 255, 255, 0.9);
+      --font-display: "Pacifico", cursive;
+      --display-tracking: 0em;
+    }
+
+    /* 5. Focus: fresh green, teal and lime */
+    body[data-theme="focus"] {
+      --bg1: #c5f7a8;
+      --bg2: #6ee7b7;
+      --bg3: #5eead4;
+      --accent: #0f766e;
+      --accent-text: #ffffff;
+      --text: #0c2822;
+      --text-muted: rgba(12, 40, 34, 0.78);
+      --card: rgba(255, 255, 255, 0.78);
+      --card-strong: rgba(255, 255, 255, 0.92);
+      --font-display: "Inter", sans-serif;
+      --display-tracking: -0.03em;
+    }
+
+    /* 6. Sad / Mellow: periwinkle, violet and soft indigo (bright & pleasant) */
+    body[data-theme="mellow"] {
+      --bg1: #c3d0ff;
+      --bg2: #d8b4fe;
+      --bg3: #a5b4fc;
+      --accent: #4338ca;
+      --accent-text: #ffffff;
+      --text: #1b1642;
+      --text-muted: rgba(27, 22, 66, 0.78);
+      --card: rgba(255, 255, 255, 0.78);
+      --card-strong: rgba(255, 255, 255, 0.92);
+      --font-display: "Quicksand", sans-serif;
+      --display-tracking: -0.01em;
+    }
+
+    /* ==========================================================================
+       3. GLOBAL RESET & BASE STYLES
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 108px; /* Space for fixed Now Playing bar */
+      background: linear-gradient(125deg, var(--bg1), var(--bg2), var(--bg3), var(--bg1));
+      background-size: 280% 280%;
+      animation: gradientShift 16s ease infinite;
+      transition:
+        --bg1 var(--theme-speed) ease,
+        --bg2 var(--theme-speed) ease,
+        --bg3 var(--theme-speed) ease,
+        --accent var(--theme-speed) ease,
+        color var(--theme-speed) ease,
+        background var(--theme-speed) ease;
+      overflow-x: hidden;
+    }
+
+    /* Accessible focus outlines across all interactive controls */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 8px;
+      z-index: 999;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+    }
+
+    .container {
+      width: min(1140px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       4. STICKY GLASSMORPHISM NAVBAR
+       ========================================================================== */
+    .navbar-wrap {
+      position: sticky;
+      top: 12px;
+      z-index: 60;
+      padding-inline: 16px;
+      margin-top: 12px;
+    }
+
+    .navbar {
+      max-width: 1140px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 22px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow);
+      transition:
+        background var(--theme-speed) ease,
+        border-color var(--theme-speed) ease,
+        box-shadow var(--theme-speed) ease;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: var(--display-tracking);
+      transition: color var(--theme-speed) ease;
+    }
+
+    .logo-badge {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 1.15rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      transition:
+        background var(--theme-speed) ease,
+        transform 0.25s ease;
+    }
+
+    .logo:hover .logo-badge {
+      transform: rotate(-10deg) scale(1.06);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition:
+        background-color 0.25s ease,
+        color var(--theme-speed) ease,
+        transform 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .nav-mood-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      transition:
+        background var(--theme-speed) ease,
+        color var(--theme-speed) ease;
+    }
+
+    /* ==========================================================================
+       5. HERO SECTION & FLOATING ANIMATED EMOJIS / SHAPES
+       ========================================================================== */
+    .hero {
+      position: relative;
+      padding: 68px 0 46px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-floaters {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floater {
+      position: absolute;
+      user-select: none;
+      opacity: 0.82;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.1));
+      animation: floatDrift var(--float-duration, 7s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+    }
+
+    .floater-shape {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.34);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(4px);
+      animation: floatDrift var(--float-duration, 9s) ease-in-out infinite reverse;
+      animation-delay: var(--float-delay, 0s);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin-inline: auto;
+      padding: 40px 30px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      transition:
+        background var(--theme-speed) ease,
+        border-color var(--theme-speed) ease,
+        box-shadow var(--theme-speed) ease;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      transition:
+        background var(--theme-speed) ease,
+        color var(--theme-speed) ease;
+    }
+
+    .hero-title {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5.8vw, 4.2rem);
+      line-height: 1.08;
+      letter-spacing: var(--display-tracking);
+      font-weight: 700;
+      transition: color var(--theme-speed) ease;
+    }
+
+    /* Bebas Neue looks sharper and balanced when scaled up slightly */
+    body[data-theme="energetic"] .hero-title {
+      font-size: clamp(2.9rem, 6.8vw, 5rem);
+      font-weight: 400;
+    }
+
+    body[data-theme="romantic"] .hero-title {
+      font-weight: 400;
+      line-height: 1.24;
+    }
+
+    .hero-tagline {
+      margin: 0 auto 28px;
+      max-width: 580px;
+      font-size: clamp(1.02rem, 2vw, 1.2rem);
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: color var(--theme-speed) ease;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border: none;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        background var(--theme-speed) ease,
+        color var(--theme-speed) ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-secondary {
+      background: var(--card-strong);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-3px);
+      background: #ffffff;
+    }
+
+    /* ==========================================================================
+       6. SECTION HEADINGS
+       ========================================================================== */
+    .section {
+      padding: 36px 0;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.6vw, 2.65rem);
+      line-height: 1.15;
+      letter-spacing: var(--display-tracking);
+    }
+
+    body[data-theme="energetic"] .section-title {
+      font-size: clamp(2.2rem, 4.2vw, 3.1rem);
+      font-weight: 400;
+    }
+
+    body[data-theme="romantic"] .section-title {
+      font-weight: 400;
+      line-height: 1.3;
+    }
+
+    .section-subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    /* ==========================================================================
+       7. MOOD SELECTOR GRID (6 LARGE CARDS)
+       ========================================================================== */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .mood-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 10px;
+      padding: 22px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease,
+        background var(--theme-speed) ease,
+        border-color 0.3s ease,
+        color var(--theme-speed) ease;
+    }
+
+    .mood-card:hover {
+      transform: translateY(-6px) rotate(-0.8deg);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-strong);
+    }
+
+    .mood-card.active {
+      background: var(--card-strong);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), var(--shadow-hover);
+      transform: translateY(-4px);
+    }
+
+    .mood-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mood-emoji {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      font-size: 1.75rem;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      transition: transform 0.28s ease;
+    }
+
+    .mood-card:hover .mood-emoji,
+    .mood-card.active .mood-emoji {
+      transform: scale(1.1) rotate(6deg);
+    }
+
+    .mood-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--accent-text);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.25s ease, transform 0.25s ease, background var(--theme-speed) ease;
+    }
+
+    .mood-card.active .mood-status {
+      opacity: 1;
+      transform: scale(1);
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+
+    .mood-name {
+      margin: 2px 0 0;
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: var(--display-tracking);
+    }
+
+    body[data-theme="energetic"] .mood-name {
+      font-size: 1.65rem;
+      font-weight: 400;
+    }
+
+    body[data-theme="romantic"] .mood-name {
+      font-weight: 400;
+    }
+
+    .mood-desc {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       8. PLAYLIST SECTION (8 SONG CARDS + FILTER PILLS)
+       ========================================================================== */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s ease,
+        border-color 0.25s ease;
+    }
+
+    .filter-pill:hover {
+      transform: translateY(-2px);
+      background: var(--card-strong);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .playlist-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .song-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      animation: cardPopIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--stagger, 0) * 60ms);
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease,
+        background var(--theme-speed) ease,
+        border-color 0.28s ease;
+    }
+
+    .song-card:hover {
+      transform: translateY(-7px) rotate(0.9deg);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-strong);
+    }
+
+    .song-card:nth-child(even):hover {
+      transform: translateY(-7px) rotate(-0.9deg);
+    }
+
+    .song-card.is-playing {
+      background: var(--card-strong);
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), var(--shadow-hover);
+    }
+
+    .song-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .track-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .lang-tag {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .song-meta {
+      flex: 1;
+    }
+
+    .song-title {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .song-artist {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .song-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    .song-duration {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background var(--theme-speed) ease;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .song-card.is-playing .play-btn {
+      animation: pulseGlow 1.9s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       9. ABOUT SECTION & FOOTER
+       ========================================================================== */
+    .about-card {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: center;
+      padding: 30px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      transition:
+        background var(--theme-speed) ease,
+        border-color var(--theme-speed) ease;
+    }
+
+    .about-card p {
+      margin: 0 0 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .about-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .about-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-value {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      margin-top: 24px;
+      padding: 26px 0 32px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 26px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .footer-credit {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .footer-credit span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .social-link {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      transition:
+        transform 0.22s ease,
+        background 0.22s ease,
+        color 0.22s ease;
+    }
+
+    .social-link:hover {
+      transform: translateY(-3px);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* ==========================================================================
+       10. FIXED "NOW PLAYING" BAR WITH ANIMATED EQUALIZER
+       ========================================================================== */
+    .now-playing-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(1140px, calc(100% - 24px));
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      background: var(--card-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+      transition:
+        background var(--theme-speed) ease,
+        border-color var(--theme-speed) ease,
+        color var(--theme-speed) ease;
+    }
+
+    .np-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .np-artwork-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(0, 0, 0, 0.08);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+    }
+
+    .np-artwork {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .np-artwork.visible {
+      display: block;
+    }
+
+    /* Animated Equalizer Bars */
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 28px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
+    }
+
+    .eq-bar {
+      width: 4px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: background var(--theme-speed) ease, height 0.2s ease;
+    }
+
+    .now-playing-bar.playing .eq-bar {
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+
+    .now-playing-bar.playing .eq-bar:nth-child(1) { animation-delay: 0s; }
+    .now-playing-bar.playing .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .now-playing-bar.playing .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+    .now-playing-bar.playing .eq-bar:nth-child(4) { animation-delay: 0.12s; }
+
+    .np-info {
+      min-width: 0;
+    }
+
+    .np-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .np-song {
+      margin: 2px 0 0;
+      font-size: 1rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-artist {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 230px;
+      flex-shrink: 0;
+    }
+
+    .np-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .np-seek {
+      flex: 1;
+      height: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .np-volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .np-volume-slider {
+      width: 72px;
+      height: 5px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .np-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .np-icon-btn {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .np-icon-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .np-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+      transition: transform 0.2s ease, background var(--theme-speed) ease;
+    }
+
+    .np-toggle-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* ==========================================================================
+       11. KEYFRAME ANIMATIONS
+       ========================================================================== */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes floatDrift {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(0, -18px, 0) rotate(8deg);
+      }
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 6px; }
+      25% { height: 20px; }
+      50% { height: 10px; }
+      75% { height: 22px; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7), 0 6px 16px rgba(0, 0, 0, 0.16);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(255, 255, 255, 0), 0 8px 20px rgba(0, 0, 0, 0.22);
+      }
+    }
+
+    @keyframes cardPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       12. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .playlist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mood-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .about-card {
+        grid-template-columns: 1fr;
+      }
+
+      .np-progress-wrap,
+      .np-volume-wrap {
+        display: none;
+      }
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding-bottom: 132px;
+      }
+
+      .navbar {
+        flex-wrap: wrap;
+        border-radius: 24px;
+        padding: 12px 16px;
+      }
+
+      .nav-mood-pill {
+        display: none;
+      }
+
+      .nav-links {
+        width: 100%;
+        justify-content: space-around;
+        border-top: 1px solid var(--border);
+        padding-top: 8px;
+      }
+
+      .hero {
+        padding: 38px 0 28px;
+      }
+
+      .hero-inner {
+        padding: 28px 18px;
+      }
+
+      .mood-grid,
+      .playlist-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .now-playing-bar {
+        padding: 10px 14px;
+        gap: 10px;
+      }
+
+      .np-icon-btn {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       13. RESPECT PREFERS-REDUCED-MOTION
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      body,
+      .floater,
+      .floater-shape,
+      .mood-card.active .mood-status,
+      .song-card.is-playing .play-btn,
+      .now-playing-bar.playing .eq-bar {
+        animation: none !important;
+      }
+
+      .song-card {
+        opacity: 1;
+        animation: none !important;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="happy">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+
+  <!-- Sticky Navigation Bar -->
+  <div class="navbar-wrap">
+    <header class="navbar">
+      <a href="#top" class="logo" aria-label="MoodTune Home">
+        <span class="logo-badge" id="navLogoEmoji" aria-hidden="true">☀️</span>
+        <span>MoodTune</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#moods">Moods</a></li>
+          <li><a href="#playlist">Playlist</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-mood-pill" id="navMoodPill" aria-live="polite">
+        <span id="navPillEmoji" aria-hidden="true">☀️</span>
+        <span id="navPillName">Happy</span>
+      </div>
+    </header>
+  </div>
+
+  <main id="mainContent">
+    <!-- Hero Section -->
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero-floaters" id="heroFloaters" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="hero-inner">
+          <div class="hero-kicker" id="heroKicker" aria-live="polite">
+            <span id="heroEmoji" aria-hidden="true">☀️</span>
+            <span id="heroMoodLabel">Current Vibe: Happy</span>
+          </div>
+
+          <h1 class="hero-title" id="heroTitle">
+            Sunny Beats &amp; Bright Vibes
+          </h1>
+
+          <p class="hero-tagline" id="heroTagline">
+            Upbeat Tamil, English, and Hindi feel-good anthems to lift your day right away.
+          </p>
+
+          <div class="hero-actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="surpriseBtn"
+              aria-label="Surprise me with a random mood"
+            >
+              <span aria-hidden="true">🎲</span>
+              <span>Surprise me</span>
+            </button>
+            <a href="#playlist" class="btn btn-secondary">
+              <span aria-hidden="true">🎧</span>
+              <span>Jump to Playlist</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mood Selector Section -->
+    <section class="section" id="moods" aria-labelledby="moodsHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="moodsHeading">Pick Your Mood</h2>
+            <p class="section-subtitle">
+              Tap a card to transform the colors, typography, atmosphere, and curated songs.
+            </p>
+          </div>
+        </div>
+
+        <div class="mood-grid" id="moodGrid" role="group" aria-label="Mood selector">
+          <!-- Mood cards rendered dynamically via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Playlist Section -->
+    <section class="section" id="playlist" aria-labelledby="playlistHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="playlistHeading">
+              <span id="playlistEmoji" aria-hidden="true">☀️</span>
+              <span id="playlistTitle">Happy Playlist</span>
+            </h2>
+            <p class="section-subtitle" id="playlistSubtitle">
+              8 hand-picked Tamil, English, and Hindi tracks tuned for this mood.
+            </p>
+          </div>
+
+          <div class="filter-pills" id="langFilters" role="group" aria-label="Filter songs by language">
+            <button type="button" class="filter-pill active" data-lang="All" aria-pressed="true">All (8)</button>
+            <button type="button" class="filter-pill" data-lang="Tamil" aria-pressed="false">Tamil</button>
+            <button type="button" class="filter-pill" data-lang="English" aria-pressed="false">English</button>
+            <button type="button" class="filter-pill" data-lang="Hindi" aria-pressed="false">Hindi</button>
+          </div>
+        </div>
+
+        <div class="playlist-grid" id="playlistGrid" aria-live="polite">
+          <!-- 8 song cards rendered dynamically via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section" id="about" aria-labelledby="aboutHeading">
+      <div class="container">
+        <div class="about-card">
+          <div>
+            <h2 class="section-title" id="aboutHeading">About MoodTune</h2>
+            <p>
+              MoodTune pairs color psychology, expressive typography, and multilingual music curation
+              into a single interactive hub. Choosing a mood updates CSS custom properties on the page
+              body so every surface, gradient, and button shifts smoothly in harmony.
+            </p>
+            <p>
+              Each playlist blends popular Tamil, English, and Hindi tracks so you can discover or
+              revisit songs that fit exactly how you feel right now—and your last mood stays saved
+              automatically for your next visit.
+            </p>
+          </div>
+
+          <div class="about-highlights">
+            <div class="stat-box">
+              <span class="stat-value">6</span>
+              <span class="stat-label">Bright Mood Themes</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value">48</span>
+              <span class="stat-label">Curated Real Tracks</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value">3</span>
+              <span class="stat-label">Languages Mixed</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value">1</span>
+              <span class="stat-label">Self-Contained File</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <p class="footer-credit">
+          <strong>MoodTune: Mood-Based Playlist Hub</strong>
+          <span>• Built with HTML, CSS Variables &amp; Vanilla JavaScript</span>
+        </p>
+
+        <div class="social-links" aria-label="Social links">
+          <a class="social-link" href="#moods" aria-label="Explore MoodTune on Spotify style playlists" title="Music Playlists">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </a>
+          <a class="social-link" href="#playlist" aria-label="Share MoodTune vibe" title="Share Vibe">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </a>
+          <a class="social-link" href="#about" aria-label="MoodTune Headphones Community" title="Community">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+            </svg>
+          </a>
+          <a class="social-link" href="#top" aria-label="Back to top" title="Back to top">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fixed Bottom "Now Playing" Bar -->
+  <aside class="now-playing-bar" id="nowPlayingBar" aria-label="Now playing player">
+    <div class="np-track">
+      <div class="np-artwork-wrap" aria-hidden="true">
+        <span id="npArtFallback">🎵</span>
+        <img class="np-artwork" id="npArtwork" alt="" />
+      </div>
+
+      <div class="equalizer" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </div>
+
+      <div class="np-info">
+        <div class="np-label">
+          <span id="npStatusText">Ready</span>
+          <span aria-hidden="true">•</span>
+          <span id="npMoodTag">Happy</span>
+          <span aria-hidden="true">•</span>
+          <span>Live 30s Preview</span>
+        </div>
+        <p class="np-song" id="npSongTitle">Vaathi Coming</p>
+        <p class="np-artist" id="npSongArtist">Anirudh Ravichander • Tamil</p>
+      </div>
+    </div>
+
+    <div class="np-progress-wrap">
+      <span class="np-time" id="npElapsed">0:00</span>
+      <input
+        type="range"
+        class="np-seek"
+        id="npSeekBar"
+        min="0"
+        max="30"
+        value="0"
+        step="0.1"
+        aria-label="Seek audio position"
+      />
+      <span class="np-time" id="npTotal">0:30</span>
+    </div>
+
+    <div class="np-volume-wrap">
+      <button
+        type="button"
+        class="np-icon-btn"
+        id="npMuteBtn"
+        aria-label="Mute audio"
+        title="Mute / Unmute"
+      >
+        🔊
+      </button>
+      <input
+        type="range"
+        class="np-volume-slider"
+        id="npVolumeSlider"
+        min="0"
+        max="1"
+        step="0.05"
+        value="0.85"
+        aria-label="Volume"
+      />
+    </div>
+
+    <div class="np-controls">
+      <button
+        type="button"
+        class="np-icon-btn"
+        id="prevTrackBtn"
+        aria-label="Previous song"
+        title="Previous song"
+      >
+        ⏮
+      </button>
+      <button
+        type="button"
+        class="np-toggle-btn"
+        id="nowPlayingToggle"
+        aria-label="Play current song"
+        aria-pressed="false"
+      >
+        <span id="npToggleIcon" aria-hidden="true">▶</span>
+        <span id="npToggleLabel">Play</span>
+      </button>
+      <button
+        type="button"
+        class="np-icon-btn"
+        id="nextTrackBtn"
+        aria-label="Next song"
+        title="Next song"
+      >
+        ⏭
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    /* ========================================================================
+       MOODTUNE DATA OBJECT
+       Stores all 6 mood themes, hero copy, floating emojis, and 8 real songs
+       per mood across Tamil, English, and Hindi (no lyrics).
+       ======================================================================== */
+    const MOODS = {
+      happy: {
+        id: "happy",
+        name: "Happy",
+        emoji: "☀️",
+        description: "Sunny beats, big smiles, and joyful energy.",
+        headline: "Sunny Beats & Bright Vibes",
+        tagline: "Upbeat Tamil, English, and Hindi feel-good anthems to lift your day right away.",
+        floaters: ["☀️", "✨", "💛", "🎉", "🌈", "🎶"],
+        songs: [
+          { title: "Vaathi Coming", artist: "Anirudh Ravichander", lang: "Tamil", duration: "3:50" },
+          { title: "Arabic Kuthu", artist: "Anirudh Ravichander, Jonita Gandhi", lang: "Tamil", duration: "4:40" },
+          { title: "Aaluma Doluma", artist: "Anirudh Ravichander, Badshah", lang: "Tamil", duration: "4:08" },
+          { title: "Happy", artist: "Pharrell Williams", lang: "English", duration: "3:53" },
+          { title: "Can't Stop the Feeling!", artist: "Justin Timberlake", lang: "English", duration: "3:56" },
+          { title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars", lang: "English", duration: "4:30" },
+          { title: "Badtameez Dil", artist: "Benny Dayal, Shefali Alvares", lang: "Hindi", duration: "4:12" },
+          { title: "Gallan Goodiyaan", artist: "Farhan Akhtar, Yashita Sharma", lang: "Hindi", duration: "4:56", query: "Gallan Goodiyaan Dil Dhadakne Do" }
+        ]
+      },
+      chill: {
+        id: "chill",
+        name: "Chill",
+        emoji: "🌊",
+        description: "Breezy melodies for slow mornings and golden hours.",
+        headline: "Easy Breeze & Ocean Calm",
+        tagline: "Smooth acoustic grooves and laid-back classics to unwind at your own pace.",
+        floaters: ["🌊", "🫧", "🍃", "☁️", "🐚", "🎵"],
+        songs: [
+          { title: "Munbe Vaa", artist: "A.R. Rahman, Shreya Ghoshal, Naresh Iyer", lang: "Tamil", duration: "5:58" },
+          { title: "Vaseegara", artist: "Bombay Jayashri, Harris Jayaraj", lang: "Tamil", duration: "5:02" },
+          { title: "Thalli Pogathey", artist: "A.R. Rahman, Sid Sriram", lang: "Tamil", duration: "4:24" },
+          { title: "Sunflower", artist: "Post Malone, Swae Lee", lang: "English", duration: "2:38" },
+          { title: "Put Your Records On", artist: "Corinne Bailey Rae", lang: "English", duration: "3:35" },
+          { title: "Better Together", artist: "Jack Johnson", lang: "English", duration: "3:27" },
+          { title: "Ilahi", artist: "Arijit Singh, Pritam", lang: "Hindi", duration: "3:49" },
+          { title: "Kabira", artist: "Tochi Raina, Rekha Bhardwaj", lang: "Hindi", duration: "3:43", query: "Kabira Yeh Jawaani Hai Deewani" }
+        ]
+      },
+      energetic: {
+        id: "energetic",
+        name: "Energetic",
+        emoji: "⚡",
+        description: "High-voltage tracks built for workouts and hype.",
+        headline: "TURN UP THE VOLUME NOW",
+        tagline: "Explosive rhythms, stadium hooks, and nonstop momentum from start to finish.",
+        floaters: ["⚡", "🔥", "🚀", "💥", "🥁", "🎧"],
+        songs: [
+          { title: "Hukum", artist: "Anirudh Ravichander", lang: "Tamil", duration: "3:27" },
+          { title: "Selfie Pulla", artist: "Vijay, Sunidhi Chauhan", lang: "Tamil", duration: "4:51", query: "Selfie Pulla Kaththi" },
+          { title: "Surviva", artist: "Anirudh Ravichander, Yogi B", lang: "Tamil", duration: "3:42" },
+          { title: "Blinding Lights", artist: "The Weeknd", lang: "English", duration: "3:20" },
+          { title: "Don't Stop Me Now", artist: "Queen", lang: "English", duration: "3:29" },
+          { title: "Believer", artist: "Imagine Dragons", lang: "English", duration: "3:24" },
+          { title: "Zinda", artist: "Siddharth Mahadevan", lang: "Hindi", duration: "3:32", query: "Zinda Siddharth Mahadevan" },
+          { title: "Malhari", artist: "Vishal Dadlani", lang: "Hindi", duration: "4:05", query: "Malhari Bajirao Mastani" }
+        ]
+      },
+      romantic: {
+        id: "romantic",
+        name: "Romantic",
+        emoji: "💖",
+        description: "Warm harmonies, soft glow, and heartfelt melodies.",
+        headline: "Sweet Notes & Rosy Skies",
+        tagline: "Dreamy love songs and soulful duets made for starry-eyed evenings.",
+        floaters: ["💖", "🌸", "🦋", "✨", "💌", "🎶"],
+        songs: [
+          { title: "Ennavale Adi Ennavale", artist: "Unnikrishnan, A.R. Rahman", lang: "Tamil", duration: "5:10" },
+          { title: "Kaathalae Kaathalae", artist: "Govind Vasantha, Chinmayi Sripada", lang: "Tamil", duration: "3:14", query: "Kaathalae Kaathalae 96" },
+          { title: "Nenjukkul Peidhidum", artist: "Hariharan, Harris Jayaraj", lang: "Tamil", duration: "6:08" },
+          { title: "Perfect", artist: "Ed Sheeran", lang: "English", duration: "4:23" },
+          { title: "Lover", artist: "Taylor Swift", lang: "English", duration: "3:41" },
+          { title: "Until I Found You", artist: "Stephen Sanchez", lang: "English", duration: "2:58" },
+          { title: "Tum Hi Ho", artist: "Arijit Singh, Mithoon", lang: "Hindi", duration: "4:22" },
+          { title: "Raataan Lambiyan", artist: "Jubin Nautiyal, Asees Kaur", lang: "Hindi", duration: "3:50" }
+        ]
+      },
+      focus: {
+        id: "focus",
+        name: "Focus",
+        emoji: "🌿",
+        description: "Crisp soundscapes for deep work and clear thinking.",
+        headline: "Clear Mind & Steady Flow",
+        tagline: "Clean, atmospheric tracks to lock into study sessions, coding, and creative flow.",
+        floaters: ["🌿", "🪴", "💡", "✨", "🎧", "💠"],
+        songs: [
+          { title: "Pudhu Vellai Mazhai", artist: "A.R. Rahman, Sujatha, Unni Menon", lang: "Tamil", duration: "5:14" },
+          { title: "New York Nagaram", artist: "A.R. Rahman", lang: "Tamil", duration: "6:19" },
+          { title: "Life of Ram", artist: "Pradeep Kumar, Govind Vasantha", lang: "Tamil", duration: "5:45", query: "Life of Ram 96" },
+          { title: "Weightless", artist: "Marconi Union", lang: "English", duration: "8:08" },
+          { title: "Experience", artist: "Ludovico Einaudi", lang: "English", duration: "5:15" },
+          { title: "Intro", artist: "The xx", lang: "English", duration: "2:07" },
+          { title: "Kun Faya Kun", artist: "A.R. Rahman, Javed Ali, Mohit Chauhan", lang: "Hindi", duration: "7:53", query: "Kun Faya Kun Rockstar" },
+          { title: "Iktara", artist: "Kavita Seth, Amitabh Bhattacharya", lang: "Hindi", duration: "4:13", query: "Iktara Wake Up Sid" }
+        ]
+      },
+      mellow: {
+        id: "mellow",
+        name: "Sad / Mellow",
+        emoji: "🌙",
+        description: "Gentle violet tones for quiet, reflective nights.",
+        headline: "Soft Twilight & Quiet Comfort",
+        tagline: "Tender ballads and soothing melodies that sit gently with your thoughts.",
+        floaters: ["🌙", "💜", "⭐", "🌧️", "🫧", "🎼"],
+        songs: [
+          { title: "Po Nee Po", artist: "Mohit Chauhan, Anirudh Ravichander", lang: "Tamil", duration: "4:12", query: "Po Nee Po 3" },
+          { title: "Kanave Kanave", artist: "Anirudh Ravichander", lang: "Tamil", duration: "4:44", query: "Kanave Kanave David" },
+          { title: "Unakkenna Venum Sollu", artist: "Benny Dayal, Harris Jayaraj", lang: "Tamil", duration: "4:52" },
+          { title: "Someone Like You", artist: "Adele", lang: "English", duration: "4:45" },
+          { title: "Fix You", artist: "Coldplay", lang: "English", duration: "4:55" },
+          { title: "All Too Well", artist: "Taylor Swift", lang: "English", duration: "5:29" },
+          { title: "Channa Mereya", artist: "Arijit Singh, Pritam", lang: "Hindi", duration: "4:49" },
+          { title: "Agar Tum Saath Ho", artist: "Alka Yagnik, Arijit Singh", lang: "Hindi", duration: "5:41" }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "moodtune_selected_mood";
+    const MOOD_KEYS = Object.keys(MOODS);
+
+    /* ========================================================================
+       APPLICATION STATE & REAL AUDIO ENGINE
+       ======================================================================== */
+    const state = {
+      currentMood: "happy",
+      activeLanguage: "All",
+      playingMood: "happy",
+      playingIndex: 0,
+      isPlaying: false,
+      isLoading: false,
+      errorMessage: "",
+      loadToken: 0
+    };
+
+    // Real HTML5 audio player + in-memory cache of resolved preview URLs & artwork
+    const audioPlayer = new Audio();
+    audioPlayer.preload = "auto";
+    audioPlayer.volume = 0.85;
+    const trackCache = new Map();
+
+    /* ========================================================================
+       DOM REFERENCES
+       ======================================================================== */
+    const bodyEl = document.body;
+    const navLogoEmoji = document.getElementById("navLogoEmoji");
+    const navPillEmoji = document.getElementById("navPillEmoji");
+    const navPillName = document.getElementById("navPillName");
+    const heroFloaters = document.getElementById("heroFloaters");
+    const heroEmoji = document.getElementById("heroEmoji");
+    const heroMoodLabel = document.getElementById("heroMoodLabel");
+    const heroTitle = document.getElementById("heroTitle");
+    const heroTagline = document.getElementById("heroTagline");
+    const surpriseBtn = document.getElementById("surpriseBtn");
+    const moodGrid = document.getElementById("moodGrid");
+    const playlistEmoji = document.getElementById("playlistEmoji");
+    const playlistTitle = document.getElementById("playlistTitle");
+    const playlistSubtitle = document.getElementById("playlistSubtitle");
+    const langFilters = document.getElementById("langFilters");
+    const playlistGrid = document.getElementById("playlistGrid");
+
+    const nowPlayingBar = document.getElementById("nowPlayingBar");
+    const npArtwork = document.getElementById("npArtwork");
+    const npArtFallback = document.getElementById("npArtFallback");
+    const npStatusText = document.getElementById("npStatusText");
+    const npMoodTag = document.getElementById("npMoodTag");
+    const npSongTitle = document.getElementById("npSongTitle");
+    const npSongArtist = document.getElementById("npSongArtist");
+    const npElapsed = document.getElementById("npElapsed");
+    const npTotal = document.getElementById("npTotal");
+    const npSeekBar = document.getElementById("npSeekBar");
+    const npMuteBtn = document.getElementById("npMuteBtn");
+    const npVolumeSlider = document.getElementById("npVolumeSlider");
+    const nowPlayingToggle = document.getElementById("nowPlayingToggle");
+    const npToggleIcon = document.getElementById("npToggleIcon");
+    const npToggleLabel = document.getElementById("npToggleLabel");
+    const prevTrackBtn = document.getElementById("prevTrackBtn");
+    const nextTrackBtn = document.getElementById("nextTrackBtn");
+
+    /* ========================================================================
+       HELPERS & LIVE AUDIO PREVIEW RESOLVER
+       ======================================================================== */
+    function formatSeconds(totalSec) {
+      if (!Number.isFinite(totalSec) || totalSec < 0) return "0:00";
+      const mins = Math.floor(totalSec / 60);
+      const secs = Math.floor(totalSec % 60);
+      return `${mins}:${secs.toString().padStart(2, "0")}`;
+    }
+
+    function saveMood(moodId) {
+      try {
+        localStorage.setItem(STORAGE_KEY, moodId);
+      } catch (err) {
+        // Ignore storage errors in private browsing or restricted contexts
+      }
+    }
+
+    function loadSavedMood() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved && MOODS[saved] ? saved : "happy";
+      } catch (err) {
+        return "happy";
+      }
+    }
+
+    function pickBestTrackMatch(results, songTitle) {
+      const normalizedTitle = songTitle.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const playable = (results || []).filter((item) => Boolean(item.previewUrl));
+      if (playable.length === 0) return null;
+
+      return (
+        playable.find((item) => {
+          const candidate = (item.trackName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          return candidate.includes(normalizedTitle) || normalizedTitle.includes(candidate);
+        }) || playable[0]
+      );
+    }
+
+    function fetchItunesJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = `moodtune_cb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement("script");
+        const cleanup = () => {
+          delete window[cbName];
+          script.remove();
+        };
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("JSONP request failed"));
+        };
+
+        script.src = `${url}&callback=${cbName}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function queryItunes(term, country) {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=5&country=${country}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        // Fallback to JSONP if fetch is blocked (e.g. strict file:// rules)
+        return await fetchItunesJsonp(url);
+      }
+    }
+
+    async function resolveTrackAudio(song) {
+      const cacheKey = `${song.title}::${song.artist}`;
+      if (trackCache.has(cacheKey)) {
+        return trackCache.get(cacheKey);
+      }
+
+      const searchTerm = song.query || `${song.title} ${song.artist.split(",")[0]}`;
+      let data = await queryItunes(searchTerm, "IN");
+      let match = pickBestTrackMatch(data.results, song.title);
+
+      if (!match) {
+        data = await queryItunes(searchTerm, "US");
+        match = pickBestTrackMatch(data.results, song.title);
+      }
+
+      if (!match) {
+        throw new Error("No preview available for this song");
+      }
+
+      const resolved = {
+        previewUrl: match.previewUrl,
+        artworkUrl: match.artworkUrl100 || match.artworkUrl60 || ""
+      };
+      trackCache.set(cacheKey, resolved);
+      return resolved;
+    }
+
+    function prefetchMoodTracks(moodId) {
+      const songs = MOODS[moodId]?.songs || [];
+      songs.forEach((song, idx) => {
+        setTimeout(() => {
+          resolveTrackAudio(song).catch(() => {});
+        }, idx * 140);
+      });
+    }
+
+    /* ========================================================================
+       RENDER FUNCTIONS
+       ======================================================================== */
+    function renderMoodCards() {
+      moodGrid.innerHTML = "";
+
+      MOOD_KEYS.forEach((key) => {
+        const mood = MOODS[key];
+        const isActive = key === state.currentMood;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `mood-card${isActive ? " active" : ""}`;
+        btn.dataset.mood = key;
+        btn.setAttribute("aria-pressed", String(isActive));
+        btn.setAttribute("aria-label", `${mood.name} mood: ${mood.description}`);
+
+        btn.innerHTML = `
+          <div class="mood-top">
+            <span class="mood-emoji" aria-hidden="true">${mood.emoji}</span>
+            <span class="mood-status">${isActive ? "Active" : ""}</span>
+          </div>
+          <h3 class="mood-name">${mood.name}</h3>
+          <p class="mood-desc">${mood.description}</p>
+        `;
+
+        btn.addEventListener("click", () => selectMood(key));
+        moodGrid.appendChild(btn);
+      });
+    }
+
+    function renderFloatingElements(mood) {
+      heroFloaters.innerHTML = "";
+
+      // Preset balanced positions around the hero edges so text stays clean
+      const positions = [
+        { left: "6%", top: "16%", size: "2.1rem", dur: "6.5s", delay: "0s" },
+        { left: "14%", top: "70%", size: "1.8rem", dur: "7.8s", delay: "0.7s" },
+        { left: "86%", top: "18%", size: "2.2rem", dur: "7.2s", delay: "0.3s" },
+        { left: "90%", top: "68%", size: "1.9rem", dur: "8.4s", delay: "1.1s" },
+        { left: "24%", top: "10%", size: "1.5rem", dur: "6.9s", delay: "1.4s" },
+        { left: "74%", top: "82%", size: "1.7rem", dur: "7.5s", delay: "0.5s" }
+      ];
+
+      positions.forEach((pos, idx) => {
+        const span = document.createElement("span");
+        span.className = "floater";
+        span.textContent = mood.floaters[idx % mood.floaters.length];
+        span.style.left = pos.left;
+        span.style.top = pos.top;
+        span.style.fontSize = pos.size;
+        span.style.setProperty("--float-duration", pos.dur);
+        span.style.setProperty("--float-delay", pos.delay);
+        heroFloaters.appendChild(span);
+      });
+
+      // Soft glass orbs for depth
+      const orbs = [
+        { left: "4%", top: "48%", size: "62px", dur: "9s", delay: "0.2s" },
+        { left: "92%", top: "42%", size: "72px", dur: "10.5s", delay: "1s" },
+        { left: "50%", top: "6%", size: "44px", dur: "8.2s", delay: "0.6s" }
+      ];
+
+      orbs.forEach((orb) => {
+        const shape = document.createElement("span");
+        shape.className = "floater-shape";
+        shape.style.left = orb.left;
+        shape.style.top = orb.top;
+        shape.style.width = orb.size;
+        shape.style.height = orb.size;
+        shape.style.setProperty("--float-duration", orb.dur);
+        shape.style.setProperty("--float-delay", orb.delay);
+        heroFloaters.appendChild(shape);
+      });
+    }
+
+    function renderPlaylist() {
+      const mood = MOODS[state.currentMood];
+      playlistEmoji.textContent = mood.emoji;
+      playlistTitle.textContent = `${mood.name} Playlist`;
+
+      const filtered = mood.songs
+        .map((song, originalIndex) => ({ ...song, originalIndex }))
+        .filter((song) => state.activeLanguage === "All" || song.lang === state.activeLanguage);
+
+      playlistSubtitle.textContent =
+        state.activeLanguage === "All"
+          ? "8 hand-picked Tamil, English, and Hindi tracks tuned for this mood."
+          : `Showing ${filtered.length} ${state.activeLanguage} ${filtered.length === 1 ? "track" : "tracks"} in ${mood.name}.`;
+
+      playlistGrid.innerHTML = "";
+
+      filtered.forEach((song, visualIdx) => {
+        const isCurrentTrack =
+          state.playingMood === state.currentMood &&
+          state.playingIndex === song.originalIndex;
+        const isTrackPlaying = isCurrentTrack && state.isPlaying;
+        const isTrackLoading = isCurrentTrack && state.isLoading;
+
+        const card = document.createElement("article");
+        card.className = `song-card${isTrackPlaying ? " is-playing" : ""}`;
+        card.dataset.mood = state.currentMood;
+        card.dataset.index = String(song.originalIndex);
+        card.style.setProperty("--stagger", visualIdx);
+
+        card.innerHTML = `
+          <div class="song-card-top">
+            <span class="track-num">${String(song.originalIndex + 1).padStart(2, "0")}</span>
+            <span class="lang-tag">${song.lang}</span>
+          </div>
+
+          <div class="song-meta">
+            <h3 class="song-title">${song.title}</h3>
+            <p class="song-artist">${song.artist}</p>
+          </div>
+
+          <div class="song-footer">
+            <span class="song-duration">${song.duration}</span>
+            <button
+              type="button"
+              class="play-btn"
+              aria-label="${isTrackPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}"
+              aria-pressed="${String(isTrackPlaying)}"
+            >
+              <span class="play-btn-icon" aria-hidden="true">${isTrackLoading ? "⏳" : isTrackPlaying ? "⏸" : "▶"}</span>
+              <span class="play-btn-text">${isTrackLoading ? "Loading..." : isTrackPlaying ? "Playing" : "Play"}</span>
+            </button>
+          </div>
+        `;
+
+        const playBtn = card.querySelector(".play-btn");
+        playBtn.addEventListener("click", () => handleSongPlayClick(state.currentMood, song.originalIndex));
+        playlistGrid.appendChild(card);
+      });
+    }
+
+    function updateCardPlayStates() {
+      playlistGrid.querySelectorAll(".song-card").forEach((card) => {
+        const cardMood = card.dataset.mood;
+        const cardIndex = Number(card.dataset.index);
+        const isCurrent = cardMood === state.playingMood && cardIndex === state.playingIndex;
+        const isTrackPlaying = isCurrent && state.isPlaying;
+        const isTrackLoading = isCurrent && state.isLoading;
+        const song = MOODS[cardMood]?.songs[cardIndex];
+
+        card.classList.toggle("is-playing", isTrackPlaying);
+        const btn = card.querySelector(".play-btn");
+        const icon = card.querySelector(".play-btn-icon");
+        const text = card.querySelector(".play-btn-text");
+        if (!btn || !icon || !text || !song) return;
+
+        icon.textContent = isTrackLoading ? "⏳" : isTrackPlaying ? "⏸" : "▶";
+        text.textContent = isTrackLoading ? "Loading..." : isTrackPlaying ? "Playing" : "Play";
+        btn.setAttribute("aria-pressed", String(isTrackPlaying));
+        btn.setAttribute(
+          "aria-label",
+          `${isTrackPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`
+        );
+      });
+    }
+
+    function updateNowPlayingBar() {
+      const mood = MOODS[state.playingMood];
+      const song = mood.songs[state.playingIndex] || mood.songs[0];
+      const cacheKey = `${song.title}::${song.artist}`;
+      const cached = trackCache.get(cacheKey);
+
+      const duration = Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0
+        ? audioPlayer.duration
+        : 30;
+      const currentTime = Number.isFinite(audioPlayer.currentTime) ? audioPlayer.currentTime : 0;
+
+      nowPlayingBar.classList.toggle("playing", state.isPlaying);
+      npStatusText.textContent = state.errorMessage
+        ? state.errorMessage
+        : state.isLoading
+          ? "Loading stream..."
+          : state.isPlaying
+            ? "Now Playing"
+            : "Paused";
+
+      npMoodTag.textContent = `${mood.emoji} ${mood.name}`;
+      npSongTitle.textContent = song.title;
+      npSongArtist.textContent = `${song.artist} • ${song.lang}`;
+      npElapsed.textContent = formatSeconds(currentTime);
+      npTotal.textContent = formatSeconds(duration);
+      npSeekBar.max = String(duration);
+      npSeekBar.value = String(Math.min(duration, currentTime));
+
+      if (cached && cached.artworkUrl) {
+        npArtwork.src = cached.artworkUrl;
+        npArtwork.classList.add("visible");
+        npArtFallback.style.display = "none";
+      } else {
+        npArtwork.removeAttribute("src");
+        npArtwork.classList.remove("visible");
+        npArtFallback.style.display = "block";
+      }
+
+      npToggleIcon.textContent = state.isLoading ? "⏳" : state.isPlaying ? "⏸" : "▶";
+      npToggleLabel.textContent = state.isLoading ? "Loading" : state.isPlaying ? "Pause" : "Play";
+      nowPlayingToggle.setAttribute("aria-pressed", String(state.isPlaying));
+      nowPlayingToggle.setAttribute(
+        "aria-label",
+        `${state.isPlaying ? "Pause" : "Play"} ${song.title}`
+      );
+    }
+
+    /* ========================================================================
+       INTERACTIVE CONTROLS (THEME SWITCHING & REAL-TIME AUDIO PLAYBACK)
+       ======================================================================== */
+    function selectMood(moodId, options = { autoSwitchTrack: true }) {
+      if (!MOODS[moodId]) return;
+
+      state.currentMood = moodId;
+      state.activeLanguage = "All";
+      saveMood(moodId);
+
+      // Update active filter pill UI
+      langFilters.querySelectorAll(".filter-pill").forEach((pill) => {
+        const isAll = pill.dataset.lang === "All";
+        pill.classList.toggle("active", isAll);
+        pill.setAttribute("aria-pressed", String(isAll));
+      });
+
+      const mood = MOODS[moodId];
+
+      // Switch CSS theme variables via data-theme on <body>
+      bodyEl.setAttribute("data-theme", moodId);
+
+      // Update navbar & hero content
+      navLogoEmoji.textContent = mood.emoji;
+      navPillEmoji.textContent = mood.emoji;
+      navPillName.textContent = mood.name;
+      heroEmoji.textContent = mood.emoji;
+      heroMoodLabel.textContent = `Current Vibe: ${mood.name}`;
+      heroTitle.textContent = mood.headline;
+      heroTagline.textContent = mood.tagline;
+
+      // Sync Now Playing preview track to the new mood if nothing is currently playing
+      if (options.autoSwitchTrack && !state.isPlaying && !state.isLoading) {
+        state.playingMood = moodId;
+        state.playingIndex = 0;
+        state.errorMessage = "";
+        audioPlayer.removeAttribute("src");
+        audioPlayer.load();
+      }
+
+      renderFloatingElements(mood);
+      renderMoodCards();
+      renderPlaylist();
+      updateNowPlayingBar();
+      prefetchMoodTracks(moodId);
+    }
+
+    async function loadAndPlayTrack(moodId, songIndex) {
+      const mood = MOODS[moodId];
+      const song = mood?.songs[songIndex];
+      if (!song) return;
+
+      const token = ++state.loadToken;
+      state.playingMood = moodId;
+      state.playingIndex = songIndex;
+      state.isLoading = true;
+      state.isPlaying = false;
+      state.errorMessage = "";
+      audioPlayer.pause();
+
+      updateCardPlayStates();
+      updateNowPlayingBar();
+
+      try {
+        const trackInfo = await resolveTrackAudio(song);
+        if (token !== state.loadToken) return;
+
+        audioPlayer.src = trackInfo.previewUrl;
+        audioPlayer.currentTime = 0;
+        await audioPlayer.play();
+
+        if (token !== state.loadToken) return;
+        state.isLoading = false;
+        state.isPlaying = true;
+      } catch (err) {
+        if (token !== state.loadToken) return;
+        state.isLoading = false;
+        state.isPlaying = false;
+        state.errorMessage = "Preview unavailable (check network)";
+      }
+
+      updateCardPlayStates();
+      updateNowPlayingBar();
+    }
+
+    async function toggleCurrentPlayback() {
+      if (state.isLoading) return;
+
+      if (state.isPlaying) {
+        audioPlayer.pause();
+        state.isPlaying = false;
+        updateCardPlayStates();
+        updateNowPlayingBar();
+        return;
+      }
+
+      // If audio source is already loaded for this track, resume immediately
+      if (audioPlayer.src) {
+        try {
+          state.errorMessage = "";
+          await audioPlayer.play();
+          state.isPlaying = true;
+          updateCardPlayStates();
+          updateNowPlayingBar();
+          return;
+        } catch (err) {
+          // Fall through to reload stream if needed
+        }
+      }
+
+      await loadAndPlayTrack(state.playingMood, state.playingIndex);
+    }
+
+    function handleSongPlayClick(moodId, songIndex) {
+      const isSameSong =
+        state.playingMood === moodId && state.playingIndex === songIndex;
+
+      if (isSameSong && (audioPlayer.src || state.isLoading)) {
+        toggleCurrentPlayback();
+      } else {
+        loadAndPlayTrack(moodId, songIndex);
+      }
+    }
+
+    function playRelativeTrack(offset) {
+      const songs = MOODS[state.playingMood].songs;
+      const nextIndex = (state.playingIndex + offset + songs.length) % songs.length;
+      loadAndPlayTrack(state.playingMood, nextIndex);
+    }
+
+    /* ========================================================================
+       AUDIO PLAYER & CONTROL EVENT LISTENERS
+       ======================================================================== */
+    audioPlayer.addEventListener("timeupdate", () => {
+      updateNowPlayingBar();
+    });
+
+    audioPlayer.addEventListener("loadedmetadata", () => {
+      updateNowPlayingBar();
+    });
+
+    audioPlayer.addEventListener("ended", () => {
+      playRelativeTrack(1);
+    });
+
+    audioPlayer.addEventListener("error", () => {
+      state.isLoading = false;
+      state.isPlaying = false;
+      state.errorMessage = "Audio stream error";
+      updateCardPlayStates();
+      updateNowPlayingBar();
+    });
+
+    npSeekBar.addEventListener("input", () => {
+      if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+        audioPlayer.currentTime = Number(npSeekBar.value);
+        updateNowPlayingBar();
+      }
+    });
+
+    npVolumeSlider.addEventListener("input", () => {
+      const vol = Number(npVolumeSlider.value);
+      audioPlayer.volume = vol;
+      audioPlayer.muted = vol === 0;
+      npMuteBtn.textContent = vol === 0 ? "🔇" : vol < 0.5 ? "🔉" : "🔊";
+    });
+
+    npMuteBtn.addEventListener("click", () => {
+      audioPlayer.muted = !audioPlayer.muted;
+      npMuteBtn.textContent = audioPlayer.muted
+        ? "🔇"
+        : audioPlayer.volume < 0.5
+          ? "🔉"
+          : "🔊";
+      npMuteBtn.setAttribute("aria-label", audioPlayer.muted ? "Unmute audio" : "Mute audio");
+    });
+
+    surpriseBtn.addEventListener("click", () => {
+      const otherMoods = MOOD_KEYS.filter((key) => key !== state.currentMood);
+      const randomMood = otherMoods[Math.floor(Math.random() * otherMoods.length)];
+      selectMood(randomMood);
+    });
+
+    langFilters.addEventListener("click", (event) => {
+      const btn = event.target.closest(".filter-pill");
+      if (!btn) return;
+
+      state.activeLanguage = btn.dataset.lang;
+      langFilters.querySelectorAll(".filter-pill").forEach((pill) => {
+        const active = pill === btn;
+        pill.classList.toggle("active", active);
+        pill.setAttribute("aria-pressed", String(active));
+      });
+
+      renderPlaylist();
+    });
+
+    nowPlayingToggle.addEventListener("click", toggleCurrentPlayback);
+    prevTrackBtn.addEventListener("click", () => playRelativeTrack(-1));
+    nextTrackBtn.addEventListener("click", () => playRelativeTrack(1));
+
+    /* ========================================================================
+       INITIALIZATION
+       ======================================================================== */
+    (function initMoodTune() {
+      const initialMood = loadSavedMood();
+      state.playingMood = initialMood;
+      state.playingIndex = 0;
+      selectMood(initialMood);
+    })();
+  </script>
+</body>
+</html>
